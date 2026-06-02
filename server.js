@@ -60,31 +60,38 @@ app.get("/cartas/:id", (req, res) => {
   res.status(200).json(cartaEncontrada);
 });
 
-app.listen(porta, () => {
-  console.log(`Catálogo rodando na porta ${porta}`);
-});
+app.put('/cartas/:id', (req, res) => {
 
-app.put("/cartas/:id", (req, res) => {
-  let idAtualizar = parseInt(req.params.id);
+    //pegando o id e convertendo para INT
+    let idAtualizar = parseInt(req.params.id);
 
-  let { nome, expansao, hp } = req.body;
-  let indexCarta = colecaoCartas.findIndex((carta) => carta.id === idDelete);
-  if (indexCarta === -1) {
-    return res.status(404).json({
-      status: false,
-      erro: "Carta não encontrada para atualizar!",
-    });
-  }
-  if(nome) colecaoCartas[indexCarta].nome = nome;
-  if(expansao) colecaoCartas[indexCarta].expansao;
-  if(hp) colecaoCartas[indexCarta].hp = parseInt(hp);
+    //dados novos do front-end para "sobre escrita/OverWrite" 
+    let {nome, expansao, hp} = req.body;
 
-  res.status(200).json({
-      mensagem: "Carta atualizada com sucesso!",
-      cartaAtualizada: colecaoCartas[indexCarta],
-    });
-});
+    //procura a carta na "memória" do servidor
+    let indexCarta = colecaoCartas.findIndex((carta) => carta.id === idAtualizar);
 
+    //se não encontrou devolve status 404
+    if(indexCarta === -1){
+        return res.status(404).json({erro:"Carta não encontrada para atualizar!"})
+    }
+
+    //atualizando dados novos metodo longo!
+    if(nome !== undefined && nome !== '') {
+       colecaoCartas[indexCarta].nome = nome; 
+    }
+
+    //atualizando dados novos metodo curto!
+    if(expansao) colecaoCartas[indexCarta].expansao = expansao;
+
+    //atualizando dados novos metodo curto!
+    if(hp) colecaoCartas[indexCarta].hp = parseInt(hp);
+
+    //devolve status OK caso de tudo certo
+    res.status(200).json({mensagem:"Carta atualizada com sucesso!", cartaAtualziada: colecaoCartas[indexCarta]})
+})
+
+//Rota delete
 app.delete("/cartas/delete", (req, res) => {
   let idDelete = parseInt(req.body.id);
   let indexCarta = colecaoCartas.findIndex((carta) => carta.id === idDelete);
@@ -95,9 +102,12 @@ app.delete("/cartas/delete", (req, res) => {
       mensagem: "Carta Inexistente",
     });
   }
-  colecaoCartas.splice(indexCarta, 1);
+  colecaoCartas.splice(indexCarta,1); 
   res.status(200).json({
-    mensagem: "Carta deletada com sucesso",
-    indexCarta,
-  });
+    mensagem: "Carta deletada com sucesso", indexCarta
+  })
+});
+
+app.listen(porta, () => {
+  console.log(`Catálogo rodando na porta ${porta}`);
 });
